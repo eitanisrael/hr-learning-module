@@ -1,53 +1,90 @@
-import React, { useRef, useState } from 'react';
-import { Callout, Closing, FileButton, FileCard, TextLink } from './ui';
-import { acronyms, concepts, game, glossary, admin, type Question, type Ref } from './data';
+import React, { useEffect, useRef, useState } from 'react';
+import { Callout, FileButton, FileCard, TextLink } from './ui';
+import { acronyms, concepts, game, glossary, admin, refs, type Question, type Ref } from './data';
 import './style.css';
 
 const activities = [
- {id:'concepts', title:'שאלות על מושגים', heading:'תרגול מושגים', detail:'מה ההבדל בין משא״ן סדיר לת״ש? עונים ומקבלים הסבר.', meta:`${concepts.length} שאלות`},
- {id:'dictionary', title:'מילון ראשי תיבות', heading:'מילון ראשי תיבות', detail:'מחפשים לפי קיצור או פירוש, ופותחים את המקור.', meta:`${glossary.length} ערכים`},
- {id:'acronyms', title:'תרגול ראשי תיבות', heading:'תרגול ראשי תיבות', detail:'בוחרים את הפירוש הנכון לקיצורים שתפגשו בקורס.', meta:`${acronyms.length} שאלות`},
- {id:'game', title:'למי פונים?', heading:'למי פונים?', detail:'קוראים שאלה קצרה ובוחרים את תחום הטיפול.', meta:`${game.length} מצבים`},
- {id:'qa', title:'שאלות לחומר', heading:'שאלות לחומר', detail:'רואים איך מוצגת תשובה שנבדקה, ומה קורה כשהתשובה לא נמצאה.', meta:'הדגמה'},
+ {id:'concepts', heading:'תרגול מושגים', icon:'book'},
+ {id:'dictionary', heading:'מילון ראשי תיבות', icon:'dictionary'},
+ {id:'acronyms', heading:'תרגול ראשי תיבות', icon:'game'},
+ {id:'game', heading:'למי פונים?', icon:'game'},
+ {id:'qa', heading:'שאלות לחומר', icon:'book'},
 ] as const;
-type Screen = 'start' | typeof activities[number]['id'];
+const categories = [
+ {id:'games',title:'משחקים',icon:'game',color:'apricot',entries:['game','acronyms']},
+ {id:'lessons',title:'לומדות',icon:'book',color:'sky',entries:['concepts','qa']},
+ {id:'tree',title:'עץ המשא״ן',icon:'tree',color:'sage',entries:[]},
+ {id:'dictionary',title:'מילון',icon:'dictionary',color:'sand',entries:[]},
+] as const;
+type Screen = 'start' | typeof activities[number]['id'] | typeof categories[number]['id'];
+const screenFromHash = (): Screen => {
+ const id = window.location.hash.slice(2);
+ return categories.find(x=>x.id===id)?.id ?? activities.find(x=>x.id===id)?.id ?? 'start';
+};
 function Icon({name}:{name:string}) {
  const paths:Record<string,string> = {
   arrow:'m14 6-6 6 6 6m-6-6h12', back:'m10 6 6 6-6 6m6-6H4',
+  game:'M7 7h10a4 4 0 0 1 3.8 3l1.1 4.2A3.2 3.2 0 0 1 16.6 17L15 15H9l-1.6 2A3.2 3.2 0 0 1 2 14.2L3.2 10A4 4 0 0 1 7 7Z M8 10v4m-2-2h4m4 0h.01m3-2h.01',
+  book:'M12 6v14m0-14C9.5 4.2 5.5 4 3 5v13c3-1 6.5-.5 9 2 2.5-2.5 6-3 9-2V5c-2.5-1-6.5-.8-9 1Z',
+  tree:'M10 3h4v4h-4zM4 17h4v4H4zM10 17h4v4h-4zM16 17h4v4h-4zM12 7v10M6 17v-5h12v5',
+  dictionary:'M5 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1 0-4h13M5 4a2 2 0 0 0-2 2v12m10-10h3m-3 3h3M9 4v12',
  };
- return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
+ return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 const normal = (text: string) => text.toLowerCase().replace(/[\u0591-\u05bd\u05bf-\u05c7׳״'"\s]/g,'');
 function Evidence({sources}:{sources:Ref[]}) {
  return <ul className="hr-evidence" aria-label="מקורות">{sources.map((s,i) => <li key={s.label+i}><TextLink href={s.url}>{s.label}</TextLink></li>)}</ul>;
 }
 function Intro({go}:{go:(id:Screen)=>void}) {
- const [first,...index] = activities;
  return <>
-  <header className="hr-cover">
-   <div className="hr-masthead"><span>דף פתיחה</span><span className="hr-volume">מבוא</span></div>
-   <h1>לומדת מבוא<br/> למשא״ן</h1>
-   <p className="hr-cover-intro">היכרות ראשונה עם מערך משאבי האנוש דרך שאלות ומצבים מהשירות.</p>
-  </header>
-  <nav className="hr-activity-nav" aria-label="פעילויות הלומדה">
-   <button className="hr-first-exercise" type="button" onClick={()=>go(first.id)}>
-    <span className="hr-first-meta"><span>מתחילים כאן</span><small>{first.meta}</small></span>
-    <strong>{first.title}</strong>
-    <span className="hr-first-hint">{first.detail}</span>
-    <span className="hr-first-action">לתרגול הראשון <Icon name="arrow"/></span>
-   </button>
-   <h2 id="hr-intro-heading">עוד בלומדה</h2>
-   <ol className="hr-index" start={2}>{index.map((item,i)=><li key={item.id}><button type="button" onClick={()=>go(item.id)}>
-    <bdi className="hr-index-number" aria-hidden="true">{String(i+2).padStart(2,'0')}</bdi>
-    <span className="hr-card-text"><span className="hr-card-title"><strong>{item.title}</strong><small>{item.meta}</small></span><span className="hr-card-detail">{item.detail}</span></span>
-    <span className="hr-forward"><Icon name="arrow"/></span>
-   </button></li>)}</ol>
+  <header className="hub-hero"><span className="hub-line" aria-hidden="true"/><h1>לומדת משא״ן</h1></header>
+  <nav className="hub-grid" aria-label="קטגוריות הלומדה">
+   {categories.map(item=><button key={item.id} type="button" className="hub-tile" data-color={item.color} onClick={()=>go(item.id)}>
+    <span className="hub-icon"><Icon name={item.icon}/></span>
+    <span className="hub-tile-bottom"><strong>{item.title}</strong><Icon name="arrow"/></span>
+   </button>)}
   </nav>
-  <details className="hr-coverage"><summary>מה נבדק ומה עוד חסר</summary>
-    <p>תרגול מבוא: <bdi>{glossary.length}</bdi> קיצורים ושני תחומים, משא״ן סדיר ות״ש. ליד התשובות מופיעים מקורות ציבוריים לבדיקת ההסברים.</p>
-    <p>התרגול אינו תחליף לנוהל עדכני או לייעוץ במקרה אישי.</p>
-  </details>
  </>;
+}
+function Category({id,go}:{id:'games'|'lessons';go:(id:Screen)=>void}) {
+ const category=categories.find(x=>x.id===id)!;
+ return <nav className="hub-menu" aria-label={category.title}>{category.entries.map(entry=>{
+  const a=activities.find(x=>x.id===entry)!;
+  return <button type="button" key={a.id} onClick={()=>go(a.id)}><span>{a.heading}</span><Icon name="arrow"/></button>;
+ })}</nav>;
+}
+function UnitTree() {
+ const [topic,setTopic] = useState<number|null>(null);
+ const levels=[
+  {title:'אוגדה',definition:'מסגרת שמאגדת כמה חטיבות.',people:'מפקד אוגדה וצוותי מטה.',rank:'תת־אלוף (תא״ל)'},
+  {title:'חטיבה',definition:'מסגרת שמאגדת כמה גדודים.',people:'מפקד חטיבה (מח״ט), סגן מפקד חטיבה וצוותי מטה, ובהם משא״ן.',rank:'אלוף משנה (אל״מ)'},
+  {title:'גדוד',definition:'מסגרת שמאגדת כמה פלוגות.',people:'מפקד גדוד (מג״ד), סגן מפקד גדוד ומפקדי פלוגות.',rank:'סגן אלוף (סא״ל)'},
+  {title:'פלוגה',definition:'מסגרת שמאגדת כמה מחלקות.',people:'מפקד פלוגה (מ״פ), סגן מפקד פלוגה ומפקדי מחלקות.',rank:'סרן או רב־סרן (רס״ן)'},
+  {title:'מחלקה',definition:'מסגרת שמאגדת כמה כיתות.',people:'מפקד מחלקה (מ״מ), סמל מחלקתי ומפקדי כיתות.',rank:'סגן משנה (סג״ם) או סגן'},
+  {title:'כיתה',definition:'קבוצה קטנה בתוך מחלקה.',people:'מפקד כיתה (מ״כ) וחיילי הכיתה.',rank:'בדרך כלל סמל או סמל ראשון (סמ״ר)'},
+ ];
+ const hr=[
+  {title:'משא״ן סדיר',scope:'רישום אישי ויחידתי בשגרה.',example:'למשל: שאלה על עדכון פרט ברישום האישי.',url:refs.regular.url},
+  {title:'תנאי שירות',scope:'מענה לצרכים אישיים ומשפחתיים שמשפיעים על השירות.',example:'למשל: בקשת סיוע בגלל קושי משפחתי.',url:refs.welfare.url},
+  {title:'משא״ן מילואים',scope:'קשר מנהלי עם משרתי המילואים.',example:'למשל: שאלה על עדכון פרטי קשר.',url:'https://www.mitgaisim.idf.il/%D7%9B%D7%AA%D7%91%D7%95%D7%AA/%D7%A8%D7%90%D7%A9%D7%99/%D7%AA%D7%A4%D7%A7%D7%99%D7%93%D7%99%D7%9D/%D7%AA%D7%A4%D7%A7%D7%99%D7%93%D7%99%D7%9D-%D7%91%D7%A9%D7%9C%D7%99%D7%A9%D7%95%D7%AA/'},
+ ];
+ const shown=topic===null?null:hr[topic];
+ return <div className="hub-tree">
+  <section aria-labelledby="brigade-heading">
+   <h2 id="brigade-heading">משא״ן בחטיבה</h2>
+   <p className="hub-muted">דוגמה ללמידה, לא תרשים של חטיבה בפועל</p>
+   <div className="hub-org hub-org-deep" aria-label="דוגמה לתחומי טיפול של צוות משא״ן">
+    <div className="hub-org-root">צוות משא״ן</div>
+    <div className="hub-org-branches">{hr.map((item,i)=><button key={item.title} type="button" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}><span className="hub-topic-marker" aria-hidden="true">{topic===i?'▾':'◂'}</span>{item.title}</button>)}</div>
+    {shown && <div className="hub-topic-panel"><p>{shown.scope}</p><p>{shown.example}</p><TextLink href={shown.url}>מקור</TextLink></div>}
+   </div>
+  </section>
+  <section aria-labelledby="units-heading">
+   <h2 id="units-heading">מדרג יחידות</h2><p className="hub-muted">מבנה טיפוסי בחי״ר. התפקידים והדרגות יכולים להשתנות.</p>
+   <ol className="hub-levels hub-levels-deep">{levels.map(unit=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div></dl></div></details></li>)}</ol>
+   <details className="hub-source"><summary>מקורות</summary><ul><li><TextLink href="https://www.iljournal.com/military-unit-names-sizes-explained/">מדרג היחידות בצה״ל</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%92%D7%94">תפקידי הפלוגה, המחלקה והכיתה</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%AA%D7%94_(%D7%A6%D7%91%D7%90)">מפקד כיתה</TextLink></li></ul></details>
+  </section>
+ </div>;
 }
 function Dictionary() {
  const [q, setQ] = useState('');
@@ -95,23 +132,36 @@ function CourseQuestions() {
  </section>;
 }
 export function App() {
- const [screen,setScreen] = useState<Screen>('start');
+ const [screen,setScreen] = useState<Screen>(screenFromHash);
  const panel = useRef<HTMLDivElement>(null);
- const change = (id:Screen) => {setScreen(id);requestAnimationFrame(()=>panel.current?.focus());};
+ useEffect(() => {
+  const sync = () => {
+   setScreen(screenFromHash());
+   requestAnimationFrame(() => { panel.current?.focus({preventScroll:true}); window.scrollTo(0,0); });
+  };
+  window.addEventListener('hashchange', sync);
+  return () => window.removeEventListener('hashchange', sync);
+ }, []);
+ const change = (id:Screen) => {window.location.hash = id === 'start' ? '/' : `/${id}`;};
  const current=activities.find(item=>item.id===screen);
+ const category=categories.find(item=>item.id===screen);
+ const heading=current?.heading ?? category?.title;
+ const parent:Screen = screen==='game'||screen==='acronyms' ? 'games' : screen==='concepts'||screen==='qa' ? 'lessons' : 'start';
+ const backLabel=parent==='games' ? 'משחקים' : parent==='lessons' ? 'לומדות' : 'ראשי';
  return <FileCard lang="he" dir="rtl"><div className="hr-shell">
-  <div className="hr-panel" ref={panel} tabIndex={-1} aria-label={current?.heading ?? 'לומדת מבוא למשא״ן'}>
-   {current && <header className="hr-activity-head">
-    <button type="button" className="hr-back" onClick={()=>change('start')}><Icon name="back"/> <span>חזרה לבחירת פעילות</span></button>
-    <div className="hr-inner-heading"><h1>{current.heading}</h1><bdi aria-hidden="true">{String(activities.indexOf(current)+1).padStart(2,'0')}</bdi></div>
+  <div className="hr-panel" ref={panel} tabIndex={-1} aria-label={heading ?? 'לומדת משא״ן'}>
+   {heading && <header className="hr-activity-head">
+    <button type="button" className="hr-back" onClick={()=>change(parent)}><Icon name="back"/> <span>{backLabel}</span></button>
+    <div className="hr-inner-heading"><h1>{heading}</h1></div>
    </header>}
    {screen==='start' && <Intro go={change} />}
+   {(screen==='games'||screen==='lessons') && <Category id={screen} go={change}/>}
+   {screen==='tree' && <UnitTree />}
    {screen==='concepts' && <Round key={screen} deck={concepts}/>}
    {screen==='dictionary' && <Dictionary />}
    {screen==='acronyms' && <Round key={screen} deck={acronyms}/>}
    {screen==='game' && <Round key={screen} deck={game} scenario/>}
    {screen==='qa' && <CourseQuestions />}
   </div>
-  <div className="hr-footer"><Closing>גרסת מבוא להרצה מקומית</Closing></div>
  </div></FileCard>;
 }
