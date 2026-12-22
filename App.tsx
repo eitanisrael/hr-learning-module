@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Callout, FileButton, FileCard, TextLink } from './ui';
-import { acronyms, concepts, game, glossary, admin, refs, type Question, type Ref } from './data';
+import { acronyms, concepts, game, admin, refs, type Question, type Ref } from './data';
+import { corpsCards, glossaryEntries, glossaryCategories } from './glossary';
 import './style.css';
 
 const activities = [
+ {id:'corps', heading:'חיל משאבי האנוש', icon:'tree'},
  {id:'concepts', heading:'תרגול מושגים', icon:'book'},
  {id:'dictionary', heading:'מילון ראשי תיבות', icon:'dictionary'},
  {id:'acronyms', heading:'תרגול ראשי תיבות', icon:'game'},
@@ -12,7 +14,7 @@ const activities = [
 ] as const;
 const categories = [
  {id:'games',title:'משחקים',icon:'game',color:'apricot',entries:['game','acronyms']},
- {id:'lessons',title:'לומדות',icon:'book',color:'sky',entries:['concepts','qa']},
+ {id:'lessons',title:'לומדות',icon:'book',color:'sky',entries:['corps','concepts','qa']},
  {id:'tree',title:'עץ המשא״ן',icon:'tree',color:'sage',entries:[]},
  {id:'dictionary',title:'מילון',icon:'dictionary',color:'sand',entries:[]},
 ] as const;
@@ -86,14 +88,26 @@ function UnitTree() {
   </section>
  </div>;
 }
+function Corps({go}:{go:(id:Screen)=>void}) {
+ return <section className="corps" aria-label="מבנה החיל">
+  <div className="corps-map"><p className="hub-muted">החיל במבט אחד</p>{corpsCards.slice(0,2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
+  <h2>הכשרה ועבודה ביחידות</h2>
+  <div className="corps-cards">{corpsCards.slice(2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
+  <nav className="hub-menu" aria-label="להמשך הלמידה"><button type="button" onClick={()=>go('dictionary')}><span>מילון ראשי תיבות</span><Icon name="arrow"/></button><button type="button" onClick={()=>go('tree')}><span>דוגמה: משא״ן בחטיבה</span><Icon name="arrow"/></button></nav>
+ </section>;
+}
 function Dictionary() {
  const [q, setQ] = useState('');
- const result = glossary.filter(x=>normal([x.short,x.full,x.desc].join(' ')).includes(normal(q)));
+ const [category, setCategory] = useState('הכל');
+ const [limit, setLimit] = useState(12);
+ const result = glossaryEntries.filter(x=>(category==='הכל'||x.category===category)&&normal([x.short,x.full,x.desc,...(x.aliases??[])].join(' ')).includes(normal(q)));
  return <section aria-label="חיפוש במילון">
-   <div className="hr-search"><label htmlFor="hr-search">חפשו קיצור או פירוש</label><input id="hr-search" value={q} onChange={e=>setQ(e.currentTarget.value)} placeholder="למשל: אכ״א או כוח האדם" autoComplete="off" /></div>
-   <p className="hr-meta" role="status">{result.length ? `${result.length} מתוך ${glossary.length} ערכים` : 'לא נמצאו ערכים בחיפוש הזה.'}</p>
-   {q && <FileButton variant="ghost" compact onClick={()=>setQ('')}>נקה חיפוש</FileButton>}
-   <div className="hr-termgrid">{result.map(x=><details key={x.short} className="hr-term"><summary><strong>{x.short}</strong><span>{x.full}</span></summary><div className="hr-term-inner"><p className="hr-meta">{x.category}</p><p>{x.desc}</p><Evidence sources={x.sources}/></div></details>)}</div>
+   <div className="hr-search"><label htmlFor="hr-search">חפשו קיצור או פירוש</label><input id="hr-search" value={q} onChange={e=>{setQ(e.currentTarget.value);setLimit(12);}} placeholder="למשל: קמש״ר או כוח האדם" autoComplete="off" /></div>
+   <div className="gl-filters" role="group" aria-label="סינון לפי נושא">{['הכל',...glossaryCategories].map(g=><button type="button" key={g} aria-pressed={g===category} onClick={()=>{setCategory(g);setLimit(12);}}>{g}</button>)}</div>
+   <p className="hr-meta" role="status">{result.length ? `${result.length} מתוך ${glossaryEntries.length} ערכים` : 'לא נמצאו ערכים בחיפוש הזה.'}</p>
+   {(q||category!=='הכל') && <FileButton variant="ghost" compact onClick={()=>{setQ('');setCategory('הכל');setLimit(12);}}>נקה חיפוש</FileButton>}
+   <div className="hr-termgrid">{result.slice(0,limit).map(x=><details name="glossary" key={x.short} className="hr-term"><summary><strong>{x.short}</strong><span>{x.full}</span></summary><div className="hr-term-inner"><p className="hr-meta">{x.category}</p><p>{x.desc}</p><Evidence sources={x.sources}/></div></details>)}</div>
+   {limit<result.length && <FileButton variant="ghost" onClick={()=>setLimit(limit+12)}>עוד ערכים</FileButton>}
  </section>;
 }
 function Round({deck, scenario=false}:{deck:Question[], scenario?:boolean}) {
@@ -146,7 +160,7 @@ export function App() {
  const current=activities.find(item=>item.id===screen);
  const category=categories.find(item=>item.id===screen);
  const heading=current?.heading ?? category?.title;
- const parent:Screen = screen==='game'||screen==='acronyms' ? 'games' : screen==='concepts'||screen==='qa' ? 'lessons' : 'start';
+ const parent:Screen = screen==='game'||screen==='acronyms' ? 'games' : screen==='corps'||screen==='concepts'||screen==='qa' ? 'lessons' : 'start';
  const backLabel=parent==='games' ? 'משחקים' : parent==='lessons' ? 'לומדות' : 'ראשי';
  return <FileCard lang="he" dir="rtl"><div className="hr-shell">
   <div className="hr-panel" ref={panel} tabIndex={-1} aria-label={heading ?? 'לומדת משא״ן'}>
@@ -158,6 +172,7 @@ export function App() {
    {(screen==='games'||screen==='lessons') && <Category id={screen} go={change}/>}
    {screen==='tree' && <UnitTree />}
    {screen==='concepts' && <Round key={screen} deck={concepts}/>}
+   {screen==='corps' && <Corps go={change} />}
    {screen==='dictionary' && <Dictionary />}
    {screen==='acronyms' && <Round key={screen} deck={acronyms}/>}
    {screen==='game' && <Round key={screen} deck={game} scenario/>}
