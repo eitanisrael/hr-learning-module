@@ -142,3 +142,18 @@
  .hr-round .hr-prompt { grid-template-columns:40px minmax(0,1fr); }
 }
 .corps h2{font-size:1.18rem;margin:21px 0 7px}.corps-map,.corps-cards{display:grid;gap:8px}.corps-map .hub-muted{margin:0 0 2px}.corps-node{border:1px solid #ceded4;background:#f5faf5;border-radius:12px;padding:0 12px}.corps-node[open]{background:#edf5ee}.corps-node summary{cursor:pointer;padding:12px 0;color:#244732}.corps-node summary span{font-size:.81rem;margin-inline-start:8px;color:#46604d}.corps-node p{margin:0 0 4px}.corps-node .hr-evidence{margin:4px 0 10px}.corps nav{margin-top:12px}.gl-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.gl-filters button{background:#fff;border:1px solid #cbc4b9;border-radius:100px;padding:6px 11px;color:#484739;min-height:38px;font:inherit;font-size:.84rem;cursor:pointer}.gl-filters button[aria-pressed=true]{background:#dfebdf;border-color:#527962;color:#173924;font-weight:700}.hr-termgrid + .file-button{margin-top:12px}
+.hub-tree{grid-template-columns:minmax(0,1fr)}
+.hub-tree-menu button span{display:grid;gap:2px}
+.hub-tree-menu button small{font-size:.8rem;font-weight:500;color:#495264}
+.hub-topic-panel p+p{margin-top:.45rem}
+.hub-tree .hr-evidence{margin-top:.6rem}
+.hub-tree .hub-org-root{margin-block:12px}
+.corps-peer-line{height:12px;width:1px;margin:auto;background:#8ba694}
+.corps-peers{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;}
+.corps-peers li{display:flex;min-width:0}
+.corps-peers button{width:100%;min-height:56px;padding:8px;border:1px solid #aac3b1;border-radius:10px;background:#e5eee6;color:#244638;font:inherit;font-weight:700;line-height:1.2;cursor:pointer;}
+.corps-peers button[aria-expanded=true]{background:#d2e2d5;outline:2px solid #60816b;outline-offset:-2px}
+.corps-peer-detail{margin-top:12px;border:1px solid #bbd0bf;border-radius:10px;padding:12px;}
+.hub-tree .corps-peer-detail h2{font-size:1rem;margin:0 0 6px;}
+.hub-tree section:has(.corps-peers)>.hub-org-root{margin-block-end:0;}
+@media(min-width:550px){.corps-peers{grid-template-columns:repeat(3,minmax(0,1fr));}}

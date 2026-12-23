@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Callout, FileButton, FileCard, TextLink } from './ui';
-import { acronyms, concepts, game, admin, refs, type Question, type Ref } from './data';
+import { admin, type Question, type Ref } from './data';
 import { corpsCards, glossaryEntries, glossaryCategories } from './glossary';
+import { trees, corpsBranches, unitNotes, acronyms, concepts, game, type TreeID } from './study';
 import './style.css';
 
 const activities = [
@@ -18,10 +19,10 @@ const categories = [
  {id:'tree',title:'עץ המשא״ן',icon:'tree',color:'sage',entries:[]},
  {id:'dictionary',title:'מילון',icon:'dictionary',color:'sand',entries:[]},
 ] as const;
-type Screen = 'start' | typeof activities[number]['id'] | typeof categories[number]['id'];
+type Screen = 'start' | TreeID | typeof activities[number]['id'] | typeof categories[number]['id'];
 const screenFromHash = (): Screen => {
  const id = window.location.hash.slice(2);
- return categories.find(x=>x.id===id)?.id ?? activities.find(x=>x.id===id)?.id ?? 'start';
+ return trees.find(x=>x.id===id)?.id ?? categories.find(x=>x.id===id)?.id ?? activities.find(x=>x.id===id)?.id ?? 'start';
 };
 function Icon({name}:{name:string}) {
  const paths:Record<string,string> = {
@@ -55,7 +56,7 @@ function Category({id,go}:{id:'games'|'lessons';go:(id:Screen)=>void}) {
   return <button type="button" key={a.id} onClick={()=>go(a.id)}><span>{a.heading}</span><Icon name="arrow"/></button>;
  })}</nav>;
 }
-function UnitTree() {
+function UnitTree({id}:{id:TreeID}) {
  const [topic,setTopic] = useState<number|null>(null);
  const levels=[
   {title:'אוגדה',definition:'מסגרת שמאגדת כמה חטיבות.',people:'מפקד אוגדה וצוותי מטה.',rank:'תת־אלוף (תא״ל)'},
@@ -65,35 +66,39 @@ function UnitTree() {
   {title:'מחלקה',definition:'מסגרת שמאגדת כמה כיתות.',people:'מפקד מחלקה (מ״מ), סמל מחלקתי ומפקדי כיתות.',rank:'סגן משנה (סג״ם) או סגן'},
   {title:'כיתה',definition:'קבוצה קטנה בתוך מחלקה.',people:'מפקד כיתה (מ״כ) וחיילי הכיתה.',rank:'בדרך כלל סמל או סמל ראשון (סמ״ר)'},
  ];
- const hr=[
-  {title:'משא״ן סדיר',scope:'רישום אישי ויחידתי בשגרה.',example:'למשל: שאלה על עדכון פרט ברישום האישי.',url:refs.regular.url},
-  {title:'תנאי שירות',scope:'מענה לצרכים אישיים ומשפחתיים שמשפיעים על השירות.',example:'למשל: בקשת סיוע בגלל קושי משפחתי.',url:refs.welfare.url},
-  {title:'משא״ן מילואים',scope:'קשר מנהלי עם משרתי המילואים.',example:'למשל: שאלה על עדכון פרטי קשר.',url:'https://www.mitgaisim.idf.il/%D7%9B%D7%AA%D7%91%D7%95%D7%AA/%D7%A8%D7%90%D7%A9%D7%99/%D7%AA%D7%A4%D7%A7%D7%99%D7%93%D7%99%D7%9D/%D7%AA%D7%A4%D7%A7%D7%99%D7%93%D7%99%D7%9D-%D7%91%D7%A9%D7%9C%D7%99%D7%A9%D7%95%D7%AA/'},
- ];
- const shown=topic===null?null:hr[topic];
+ const hr=corpsBranches.slice(0,3);
+ const shown=topic===null?null:corpsBranches[topic];
  return <div className="hub-tree">
-  <section aria-labelledby="brigade-heading">
-   <h2 id="brigade-heading">משא״ן בחטיבה</h2>
+  {id==='tree-brigade' && <section aria-label="משא״ן בחטיבה">
    <p className="hub-muted">דוגמה ללמידה, לא תרשים של חטיבה בפועל</p>
    <div className="hub-org hub-org-deep" aria-label="דוגמה לתחומי טיפול של צוות משא״ן">
     <div className="hub-org-root">צוות משא״ן</div>
     <div className="hub-org-branches">{hr.map((item,i)=><button key={item.title} type="button" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}><span className="hub-topic-marker" aria-hidden="true">{topic===i?'▾':'◂'}</span>{item.title}</button>)}</div>
-    {shown && <div className="hub-topic-panel"><p>{shown.scope}</p><p>{shown.example}</p><TextLink href={shown.url}>מקור</TextLink></div>}
+    {shown && <div className="hub-topic-panel"><p>{shown.summary}</p><p><strong>דוגמה:</strong> {shown.example}</p><p>{shown.boundary}</p><Evidence sources={shown.sources}/></div>}
    </div>
-  </section>
-  <section aria-labelledby="units-heading">
-   <h2 id="units-heading">מדרג יחידות</h2><p className="hub-muted">מבנה טיפוסי בחי״ר. התפקידים והדרגות יכולים להשתנות.</p>
-   <ol className="hub-levels hub-levels-deep">{levels.map(unit=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div></dl></div></details></li>)}</ol>
+  </section>}
+  {id==='tree-units' && <section aria-label="מדרג יחידות"><p className="hub-muted">מבנה טיפוסי בחי״ר. התפקידים והדרגות יכולים להשתנות.</p>
+   <ol className="hub-levels hub-levels-deep">{levels.map((unit,i)=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div><div><dt>בהקשר משא״ן</dt><dd>{unitNotes[i]}</dd></div></dl></div></details></li>)}</ol>
    <details className="hub-source"><summary>מקורות</summary><ul><li><TextLink href="https://www.iljournal.com/military-unit-names-sizes-explained/">מדרג היחידות בצה״ל</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%92%D7%94">תפקידי הפלוגה, המחלקה והכיתה</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%AA%D7%94_(%D7%A6%D7%91%D7%90)">מפקד כיתה</TextLink></li></ul></details>
-  </section>
+  </section>}
+  {id==='tree-corps' && <section aria-label="מערכים ותחומי עבודה בחיל משאבי האנוש">
+   <p className="hub-muted">שישה תחומי עבודה באותה רמה. המפה מבוססת על מקורות ציבוריים ואינה תרשים ארגוני מלא.</p>
+   <div className="hub-org-root">חיל משאבי האנוש</div>
+   <div className="corps-peer-line" aria-hidden="true"/>
+   <ul className="corps-peers" aria-label="שישה תחומים באותה רמה">{corpsBranches.map((branch,i)=><li key={branch.title}><button type="button" aria-controls="corps-peer-detail" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}>{branch.title}</button></li>)}</ul>
+   <div id="corps-peer-detail">{shown && <div className="hub-unit-detail corps-peer-detail"><h2>{shown.title}</h2><p>{shown.summary}</p><dl><div><dt>דוגמה</dt><dd>{shown.example}</dd></div><div><dt>מה מבדיל</dt><dd>{shown.boundary}</dd></div></dl><Evidence sources={shown.sources}/></div>}</div>
+  </section>}
  </div>;
+}
+function TreeMenu({go}:{go:(id:Screen)=>void}) {
+ return <nav className="hub-menu hub-tree-menu" aria-label="בחירת עץ">{trees.map(tree=><button key={tree.id} type="button" onClick={()=>go(tree.id)}><span><strong>{tree.title}</strong><small>{tree.description}</small></span><Icon name="arrow"/></button>)}</nav>;
 }
 function Corps({go}:{go:(id:Screen)=>void}) {
  return <section className="corps" aria-label="מבנה החיל">
   <div className="corps-map"><p className="hub-muted">החיל במבט אחד</p>{corpsCards.slice(0,2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
   <h2>הכשרה ועבודה ביחידות</h2>
   <div className="corps-cards">{corpsCards.slice(2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
-  <nav className="hub-menu" aria-label="להמשך הלמידה"><button type="button" onClick={()=>go('dictionary')}><span>מילון ראשי תיבות</span><Icon name="arrow"/></button><button type="button" onClick={()=>go('tree')}><span>דוגמה: משא״ן בחטיבה</span><Icon name="arrow"/></button></nav>
+  <nav className="hub-menu" aria-label="להמשך הלמידה"><button type="button" onClick={()=>go('dictionary')}><span>מילון ראשי תיבות</span><Icon name="arrow"/></button><button type="button" onClick={()=>go('tree-brigade')}><span>דוגמה: משא״ן בחטיבה</span><Icon name="arrow"/></button></nav>
  </section>;
 }
 function Dictionary() {
@@ -159,9 +164,10 @@ export function App() {
  const change = (id:Screen) => {window.location.hash = id === 'start' ? '/' : `/${id}`;};
  const current=activities.find(item=>item.id===screen);
  const category=categories.find(item=>item.id===screen);
- const heading=current?.heading ?? category?.title;
- const parent:Screen = screen==='game'||screen==='acronyms' ? 'games' : screen==='corps'||screen==='concepts'||screen==='qa' ? 'lessons' : 'start';
- const backLabel=parent==='games' ? 'משחקים' : parent==='lessons' ? 'לומדות' : 'ראשי';
+ const tree=trees.find(t=>t.id===screen);
+ const heading=current?.heading ?? category?.title ?? tree?.title;
+ const parent:Screen = tree ? 'tree' : screen==='game'||screen==='acronyms' ? 'games' : screen==='corps'||screen==='concepts'||screen==='qa' ? 'lessons' : 'start';
+ const backLabel=parent==='tree' ? 'כל העצים' : parent==='games' ? 'משחקים' : parent==='lessons' ? 'לומדות' : 'ראשי';
  return <FileCard lang="he" dir="rtl"><div className="hr-shell">
   <div className="hr-panel" ref={panel} tabIndex={-1} aria-label={heading ?? 'לומדת משא״ן'}>
    {heading && <header className="hr-activity-head">
@@ -170,7 +176,8 @@ export function App() {
    </header>}
    {screen==='start' && <Intro go={change} />}
    {(screen==='games'||screen==='lessons') && <Category id={screen} go={change}/>}
-   {screen==='tree' && <UnitTree />}
+   {screen==='tree' && <TreeMenu go={change}/>}
+   {tree && <UnitTree key={screen} id={tree.id}/>}
    {screen==='concepts' && <Round key={screen} deck={concepts}/>}
    {screen==='corps' && <Corps go={change} />}
    {screen==='dictionary' && <Dictionary />}
