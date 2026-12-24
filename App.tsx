@@ -130,7 +130,7 @@ function Round({deck, scenario=false}:{deck:Question[], scenario?:boolean}) {
  const q = deck[step];
  const correct = picked===q.answer;
  return <section className="hr-round" aria-label="סבב תרגול">
-  <div className="hr-progress"><span>{scenario?'מצב':'שאלה'} <bdi>{step+1}</bdi> מתוך <bdi>{deck.length}</bdi></span><div aria-hidden="true" className="hr-steps">{deck.map((_,i)=><i key={i} data-step={i<step?'done':i===step?'current':'later'}/>)}</div></div>
+  <div className="hr-progress"><span>{scenario?'מצב':'שאלה'} <bdi>{step+1}</bdi> מתוך <bdi>{deck.length}</bdi></span><progress className="hr-progress-bar" max={deck.length} value={step+1} aria-label="התקדמות בסבב"/></div>
   {scenario && <p className="hr-meta">בחרו את התחום המתאים.</p>}
   <h2 className="hr-prompt" ref={questionHeading} tabIndex={-1}><bdi className="hr-question-number" aria-hidden="true">{String(step+1).padStart(2,'0')}</bdi><span>{q.prompt}</span></h2>
   <div className="hr-choices" role="group" aria-label="אפשרויות תשובה">{q.choices.map((c,i)=><button key={c} type="button" aria-pressed={picked===i} disabled={graded} data-mark={graded&&i===q.answer?'right':graded&&i===picked?'wrong':picked===i?'picked':'none'} onClick={()=>setPicked(i)}><span aria-hidden="true">{'אבגד'[i]}</span>{c}</button>)}</div>

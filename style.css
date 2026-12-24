@@ -94,10 +94,10 @@
 .hr-inner-heading bdi { color:var(--hr-blue);font-size:1.1rem;font-weight:740;font-variant-numeric:tabular-nums; }
 .hr-round { border-block-start:1px solid var(--hr-line);padding-block-start:8px; }
 .hr-progress { display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--hr-muted);font-size:.78rem;font-weight:660; }
-.hr-steps { display:flex;gap:4px; }
-.hr-steps i { display:block;inline-size:14px;block-size:4px;background:#d9dde6; }
-.hr-steps i[data-step=current] { background:var(--hr-blue); }
-.hr-steps i[data-step=done] { background:#8599ba; }
+.hr-progress-bar { appearance:none;inline-size:clamp(58px,28%,108px);block-size:5px;border:0;border-radius:8px;overflow:hidden;background:var(--hr-line); }
+.hr-progress-bar::-webkit-progress-bar { background:var(--hr-line); }
+.hr-progress-bar::-webkit-progress-value { background:var(--hr-blue); }
+.hr-progress-bar::-moz-progress-bar { background:var(--hr-blue); }
 .hr-round .hr-prompt { display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;margin:12px 0 13px;font-size:clamp(1.13rem,4vw,1.37rem);font-weight:765;line-height:1.33;outline:none; }
 .hr-question-number { align-self:start;color:var(--hr-blue);font-weight:800;font-size:1.07rem;font-variant-numeric:tabular-nums; }
 .hr-finish h2 { margin:5px 0;font-size:1.3rem;outline:none; }
