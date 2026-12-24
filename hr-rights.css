@@ -56,7 +56,7 @@
 .hr-steps i {background:#dceae8;}
 .hr-steps i[data-step=done] {background:#79aca9;}
 .hr-steps i[data-step=current] {background:#226f7e;}
-.hr-question-number {color:#315b63;}
+.hr-question-number {color:#315b63;text-align:right;font-size:1em;}
 .hr-choices {border:0;gap:7px;}
 .hr-shell .hr-choices button {min-block-size:44px;padding:7px 10px;border:0;border-radius:8px;background:#e8f3f2;}
 .hr-shell .hr-choices button span {background:#d9ebea;color:#245d66;border:0;border-radius:50%;}
@@ -136,3 +136,40 @@ body:has(.hub-grid) .hr-theme {inset-inline-end:max(8px,calc((100% - 760px) / 2 
 :root[data-theme=dark] :is(.hub-org-deep .hub-org-branches button[aria-expanded=true],.corps-node[open],.corps-peers button[aria-expanded=true]) {background:var(--rw-forest-strong);border-color:var(--rw-forest-border);}
 :root[data-theme=dark] :is(.hub-org,.corps-node summary) {color:#c4e5d4;}
 :root[data-theme=dark] .corps-node summary span {color:#a7c9b9;}
+
+/* Keep the browser disclosure behavior, with a quieter marker for the unit hierarchy. */
+.hub-tree section:has(.hub-levels-deep) summary {
+ list-style:none;position:relative;padding-inline:46px;
+}
+.hub-tree section:has(.hub-levels-deep) summary::-webkit-details-marker {display:none}
+.hub-tree section:has(.hub-levels-deep) summary::after {
+ content:"";position:absolute;inset-inline-end:12px;inset-block-start:50%;transform:translateY(-50%);
+ inline-size:22px;block-size:22px;border-radius:6px;color:var(--hr-blue);
+}
+.hub-tree section:has(.hub-levels-deep) summary::after {
+ inline-size:7px;block-size:7px;border-radius:0;inset-inline-end:19px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);
+}
+.hub-tree section:has(.hub-levels-deep) details[open]>summary::after {
+ transform:translateY(-15%) rotate(225deg);
+}
+.hub-tree section:has(.hub-levels-deep) .hub-source summary {padding-inline:0;align-content:center;}
+.hub-tree section:has(.hub-levels-deep) .hub-source summary::after {inset-inline-start:50px;inset-inline-end:auto;}
+
+/* The homepage background is independent of typography and card styles. */
+.study-card {position:relative;isolation:isolate;}
+.study-card:has(.hub-grid)::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:var(--hr-mesh);background-repeat:no-repeat;background-position:center bottom;
+ background-size:cover;inset-block-start:auto;block-size:clamp(315px,56vh,545px);
+}
+:root[data-theme=dark] {--hr-mesh:url('./facets-dark.svg');}
+:root[data-theme=light] {--hr-mesh:url('./facets-light.svg');}
+@media(max-width:600px){
+ .study-card:has(.hub-grid)::before {
+  background-position:59% bottom;block-size:clamp(280px,52vh,435px);
+ }
+}
+@media(forced-colors:active){
+ .study-card:has(.hub-grid)::before {display:none;}
+}
