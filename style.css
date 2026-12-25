@@ -157,3 +157,6 @@
 .hub-tree .corps-peer-detail h2{font-size:1rem;margin:0 0 6px;}
 .hub-tree section:has(.corps-peers)>.hub-org-root{margin-block-end:0;}
 @media(min-width:550px){.corps-peers{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.hub-battalion-study{border-block-start:1px solid currentColor;margin-block-start:16px;padding-block-start:12px}.hub-battalion-study h3{font-size:.97rem;font-weight:650;margin:0 0 5px}.hub-battalion-study p{margin:0 0 8px}.hub-battalion-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:9px 0 12px}.hub-battalion-roles li{border-radius:8px;background:color-mix(in srgb,currentColor 8%,transparent);padding:7px 9px;min-width:0}.hub-battalion-roles b,.hub-battalion-roles span{display:block;font-size:.83rem;line-height:1.45}.hub-battalion-note{font-size:.84rem}
+.hub-levels .hub-battalion-roles>li{display:block;min-block-size:0;border:none;color:inherit;text-align:start;font-weight:500;background:color-mix(in srgb,currentColor 8%,transparent);border-radius:8px}
+.hub-levels .hub-battalion-roles>li::after{content:none}

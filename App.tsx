@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Callout, FileButton, FileCard, TextLink } from './ui';
 import { admin, type Question, type Ref } from './data';
 import { corpsCards, glossaryEntries, glossaryCategories } from './glossary';
-import { trees, corpsBranches, unitNotes, acronyms, concepts, game, type TreeID } from './study';
+import { trees, corpsBranches, unitNotes, battalionSupport, acronyms, concepts, game, type TreeID } from './study';
 import './style.css';
 
 const activities = [
@@ -78,7 +78,7 @@ function UnitTree({id}:{id:TreeID}) {
    </div>
   </section>}
   {id==='tree-units' && <section aria-label="מדרג יחידות"><p className="hub-muted">מבנה טיפוסי בחי״ר. התפקידים והדרגות יכולים להשתנות.</p>
-   <ol className="hub-levels hub-levels-deep">{levels.map((unit,i)=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div><div><dt>בהקשר משא״ן</dt><dd>{unitNotes[i]}</dd></div></dl></div></details></li>)}</ol>
+   <ol className="hub-levels hub-levels-deep">{levels.map((unit,i)=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div><div><dt>בהקשר משא״ן</dt><dd>{unitNotes[i]}</dd></div></dl>{unit.title==='גדוד' && <section className="hub-battalion-study" aria-labelledby="hub-battalion-title"><h3 id="hub-battalion-title">{battalionSupport.title}</h3><p>{battalionSupport.description}</p><ul className="hub-battalion-roles">{battalionSupport.roles.map(role=><li key={role.label}><b>{role.label}</b><span>{role.body}</span></li>)}</ul><p className="hub-battalion-note">{battalionSupport.distinction}</p><Evidence sources={battalionSupport.sources}/></section>}</div></details></li>)}</ol>
    <details className="hub-source"><summary>מקורות</summary><ul><li><TextLink href="https://www.iljournal.com/military-unit-names-sizes-explained/">מדרג היחידות בצה״ל</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%92%D7%94">תפקידי הפלוגה, המחלקה והכיתה</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%AA%D7%94_(%D7%A6%D7%91%D7%90)">מפקד כיתה</TextLink></li></ul></details>
   </section>}
   {id==='tree-corps' && <section aria-label="מערכים ותחומי עבודה בחיל משאבי האנוש">
