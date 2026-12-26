@@ -40,7 +40,7 @@ function Evidence({sources}:{sources:Ref[]}) {
 }
 function Intro({go}:{go:(id:Screen)=>void}) {
  return <>
-  <header className="hub-hero"><span className="hub-line" aria-hidden="true"/><h1>לומדת משא״ן</h1></header>
+  <header className="hub-hero"><span className="hub-line" aria-hidden="true"/><h1>לומדת משא״ן</h1><p className="hub-subtitle">השלמת פערים לצוערי חכ״ל</p></header>
   <nav className="hub-grid" aria-label="קטגוריות הלומדה">
    {categories.map(item=><button key={item.id} type="button" className="hub-tile" data-color={item.color} onClick={()=>go(item.id)}>
     <span className="hub-icon"><Icon name={item.icon}/></span>

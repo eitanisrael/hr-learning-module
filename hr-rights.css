@@ -186,3 +186,7 @@ body:has(.hub-grid) .hr-theme {inset-inline-end:max(8px,calc((100% - 760px) / 2 
  transform:translateY(-70%) rotate(45deg);pointer-events:none;
 }
 .corps-node[open] > summary::after {transform:translateY(-15%) rotate(225deg);}
+
+.hub-hero {text-align:right;}
+.hub-hero h1 {font-size:clamp(4.15rem,18vw,6.15rem);}
+.hub-subtitle {margin:7px 0 0;color:var(--hr-muted);font-size:clamp(.94rem,2.5vw,1.125rem);font-weight:400;line-height:1.45;}
