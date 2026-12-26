@@ -51,7 +51,9 @@ function Intro({go}:{go:(id:Screen)=>void}) {
 }
 function Category({id,go}:{id:'games'|'lessons';go:(id:Screen)=>void}) {
  const category=categories.find(x=>x.id===id)!;
- return <nav className="hub-menu" aria-label={category.title}>{category.entries.map(entry=>{
+ return <nav className="hub-menu" aria-label={category.title}>
+  {id==='games' && <button type="button" onClick={()=>window.location.assign('./air-hockey.html')}><span>הוקי אוויר</span><Icon name="arrow"/></button>}
+  {category.entries.map(entry=>{
   const a=activities.find(x=>x.id===entry)!;
   return <button type="button" key={a.id} onClick={()=>go(a.id)}><span>{a.heading}</span><Icon name="arrow"/></button>;
  })}</nav>;
