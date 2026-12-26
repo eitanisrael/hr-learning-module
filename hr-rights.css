@@ -173,3 +173,16 @@ body:has(.hub-grid) .hr-theme {inset-inline-end:max(8px,calc((100% - 760px) / 2 
 @media(forced-colors:active){
  .study-card:has(.hub-grid)::before {display:none;}
 }
+
+/* Match the thin disclosure chevrons in the unit hierarchy. */
+.corps-node > summary {
+ list-style:none;position:relative;padding-inline-end:28px;
+}
+.corps-node > summary::-webkit-details-marker {display:none}
+.corps-node > summary::after {
+ content:"";position:absolute;inset-inline-end:8px;inset-block-start:50%;
+ inline-size:7px;block-size:7px;color:var(--hr-blue);
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:translateY(-70%) rotate(45deg);pointer-events:none;
+}
+.corps-node[open] > summary::after {transform:translateY(-15%) rotate(225deg);}
