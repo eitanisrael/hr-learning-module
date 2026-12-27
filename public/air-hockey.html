@@ -15,9 +15,21 @@ function toward(o,t,dt,max,minY,maxY){const dx=t?cap(t.x,XL+R,XR-R)-o.x:0,dy=t?c
 function hit(o){let dx=puck.x-o.x,dy=puck.y-o.y,d=Math.hypot(dx,dy);if(d>=R+PR)return;if(d<.01){dx=0;dy=o===human?-1:1;d=1;}const nx=dx/d,ny=dy/d;const speed=(puck.vx-o.vx)*nx+(puck.vy-o.vy)*ny;puck.x=o.x+nx*(R+PR+.15);puck.y=o.y+ny*(R+PR+.15);if(speed<0){const next=cap(-speed*1.64,40,1900);puck.vx+=nx*next;puck.vy+=ny*next;const l=Math.hypot(puck.vx,puck.vy);if(l>1150){puck.vx*=1150/l;puck.vy*=1150/l;}}}
 function fixed(dt){clock+=dt;if(phase==='serve'){countdown-=dt;if(countdown<=0){phase='play';$('count').textContent='';}else $('count').textContent=Math.ceil(countdown);return;}if(phase!=='play')return;
 const dx=+keys.has('ArrowRight')-keys.has('ArrowLeft'),dy=+keys.has('ArrowDown')-keys.has('ArrowUp');if(pointer===null)toward(human,dx||dy?{x:human.x+dx*45,y:human.y+dy*45}:null,dt,850,335+R,YB-R);
-let bot={x:C+(puck.x-C)*.69+Math.sin(clock*1.6)*19,y:96+Math.sin(clock*.95)*19};
-if(puck.y<335){if(puck.vy< -165){const eta=cap((puck.y-100)/-puck.vy,0,.32);bot={x:puck.x+puck.vx*eta+Math.sin(clock*5)*16,y:100};}else{const aimX=human.x<C?213:147;const dx=(aimX-puck.x)/430;bot={x:puck.x-dx*34,y:puck.y+(cpu.y>puck.y+5?-46:18)};}}
-toward(cpu,bot,dt,puck.y<335?360:265,YT+R,335-R);
+const beyond=puck.y>=335, guardY=103;
+const bounceX=(x)=>{const min=XL+PR, span=XR-PR-min, t=((x-min)%(2*span)+2*span)%(2*span);return min+(t>span?2*span-t:t);};
+let bot={x:C+(puck.x-C)*.62+Math.sin(clock*1.6)*12,y:guardY};
+if(!beyond){
+ if(puck.vy< -175&&puck.y>guardY-12){
+  const eta=cap((puck.y-guardY)/-puck.vy,0,.42);
+  bot={x:bounceX(puck.x+puck.vx*eta)+Math.sin(clock*4.8)*8,y:guardY};
+ }else{
+  const aimX=human.x<C?217:143, lead=puck.y<300?.065:.025;
+  const px=bounceX(puck.x+puck.vx*lead), py=puck.y+puck.vy*lead;
+  const attackX=cap((aimX-px)/Math.max(340,YB-py),-.32,.32);
+  bot={x:px-attackX*32+Math.sin(clock*3.2)*6,y:cpu.y>py+6?py-41:py+19};
+ }
+}
+toward(cpu,bot,dt,beyond?325:465,YT+R,335-R);
 puck.x+=puck.vx*dt;puck.y+=puck.vy*dt;hit(human);hit(cpu);
 if(puck.x<XL+PR){puck.x=XL+PR;puck.vx=Math.abs(puck.vx)*.92;}if(puck.x>XR-PR){puck.x=XR-PR;puck.vx=-Math.abs(puck.vx)*.92;}
 const inGoal=puck.x>G1+3&&puck.x<G2-3;if(inGoal){if(puck.y<YT-8){goal(1);return;}if(puck.y>YB+8){goal(-1);return;}}else if(puck.y<YT+PR){puck.y=YT+PR;puck.vy=Math.abs(puck.vy)*.92;}else if(puck.y>YB-PR){puck.y=YB-PR;puck.vy=-Math.abs(puck.vy)*.92;}
