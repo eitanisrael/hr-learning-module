@@ -69,6 +69,7 @@ function UnitTree({id}:{id:TreeID}) {
   {title:'כיתה',definition:'קבוצה קטנה בתוך מחלקה.',people:'מפקד כיתה (מ״כ) וחיילי הכיתה.',rank:'בדרך כלל סמל או סמל ראשון (סמ״ר)'},
  ];
  const hr=corpsBranches.slice(0,3);
+ const corpsTopics=[...corpsBranches.slice(0,4),{title:'מטה'}];
  const shown=topic===null?null:corpsBranches[topic];
  return <div className="hub-tree">
   {id==='tree-brigade' && <section aria-label="משא״ן בחטיבה">
@@ -80,15 +81,22 @@ function UnitTree({id}:{id:TreeID}) {
    </div>
   </section>}
   {id==='tree-units' && <section aria-label="מדרג יחידות"><p className="hub-muted">מבנה טיפוסי בחי״ר. התפקידים והדרגות יכולים להשתנות.</p>
-   <ol className="hub-levels hub-levels-deep">{levels.map((unit,i)=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div><div><dt>בהקשר משא״ן</dt><dd>{unitNotes[i]}</dd></div></dl>{unit.title==='גדוד' && <section className="hub-battalion-study" aria-labelledby="hub-battalion-title"><h3 id="hub-battalion-title">{battalionSupport.title}</h3><p>{battalionSupport.description}</p><ul className="hub-battalion-roles">{battalionSupport.roles.map(role=><li key={role.label}><b>{role.label}</b><span>{role.body}</span></li>)}</ul><p className="hub-battalion-note">{battalionSupport.distinction}</p><Evidence sources={battalionSupport.sources}/></section>}</div></details></li>)}</ol>
+   <ol className="hub-levels hub-levels-deep">{levels.map((unit,i)=><li key={unit.title}><details name="unit-level"><summary>{unit.title}</summary><div className="hub-unit-detail"><p>{unit.definition}</p><dl><div><dt>מי בתמונה</dt><dd>{unit.people}</dd></div><div><dt>דרגת המפקד המקובלת</dt><dd>{unit.rank}</dd></div><div><dt>בהקשר משא״ן</dt><dd>{unitNotes[i]}</dd></div></dl>{unit.title==='גדוד' && <section className="hub-battalion-study" aria-labelledby="hub-battalion-title"><h3 id="hub-battalion-title">{battalionSupport.title}</h3><p>{battalionSupport.description}</p><ul className="hub-battalion-roles">{battalionSupport.roles.map(role=><li key={role.label}><b>{role.label}</b><span>{role.body}</span></li>)}</ul><p className="hub-battalion-note">{battalionSupport.distinction}</p><Evidence sources={battalionSupport.sources}/></section>}{unit.title==='חטיבה' && <section className="hub-battalion-study" aria-labelledby="hub-brigade-team-title"><h3 id="hub-brigade-team-title">צק״ח</h3><p className="hub-battalion-note">צוות קרב חטיבתי. זו מסגרת, לא דרג נוסף במדרג.</p></section>}{unit.title==='פלוגה' && <section className="hub-battalion-study" aria-labelledby="hub-company-team-title"><h3 id="hub-company-team-title">צק״פ</h3><p className="hub-battalion-note">צוות קרב פלוגתי.</p></section>}</div></details></li>)}</ol>
+   <section className="hub-rank-note" aria-labelledby="hub-rank-note-title">
+    <h3 id="hub-rank-note-title">הידעת? מפיקוד למטה</h3>
+    <table><thead><tr><th scope="col">פיקוד</th><th scope="col">מטה</th></tr></thead><tbody>
+     <tr><td><strong>מג״ד</strong><small>מפקד גדוד</small></td><td><strong>רע״ן</strong><small>ראש ענף</small></td></tr>
+     <tr><td><strong>מ״פ</strong><small>מפקד פלוגה</small></td><td><strong>רמ״ד</strong><small>ראש מדור</small></td></tr>
+    </tbody></table>
+   </section>
    <details className="hub-source"><summary>מקורות</summary><ul><li><TextLink href="https://www.iljournal.com/military-unit-names-sizes-explained/">מדרג היחידות בצה״ל</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%92%D7%94">תפקידי הפלוגה, המחלקה והכיתה</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%AA%D7%94_(%D7%A6%D7%91%D7%90)">מפקד כיתה</TextLink></li></ul></details>
   </section>}
   {id==='tree-corps' && <section aria-label="מערכים ותחומי עבודה בחיל משאבי האנוש">
-   <p className="hub-muted">שישה תחומי עבודה באותה רמה. המפה מבוססת על מקורות ציבוריים ואינה תרשים ארגוני מלא.</p>
+   <p className="hub-muted">מפת תחומי עבודה בחיל. זו אינה מפה ארגונית מלאה.</p>
    <div className="hub-org-root">חיל משאבי האנוש</div>
    <div className="corps-peer-line" aria-hidden="true"/>
-   <ul className="corps-peers" aria-label="שישה תחומים באותה רמה">{corpsBranches.map((branch,i)=><li key={branch.title}><button type="button" aria-controls="corps-peer-detail" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}>{branch.title}</button></li>)}</ul>
-   <div id="corps-peer-detail">{shown && <div className="hub-unit-detail corps-peer-detail"><h2>{shown.title}</h2><p>{shown.summary}</p><dl><div><dt>דוגמה</dt><dd>{shown.example}</dd></div><div><dt>מה מבדיל</dt><dd>{shown.boundary}</dd></div></dl><Evidence sources={shown.sources}/></div>}</div>
+   <ul className="corps-peers" aria-label="תחומי עבודה בחיל">{corpsTopics.map((branch,i)=><li key={branch.title}><button type="button" aria-controls="corps-peer-detail" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}>{branch.title}</button></li>)}</ul>
+   <div id="corps-peer-detail">{topic===4 ? <div className="hub-unit-detail corps-peer-detail"><h2>מטה</h2><ul className="hub-staff-disciplines">{[corpsBranches[5],corpsBranches[4]].map(branch=><li key={branch.title}><h3>{branch.title}</h3><p>{branch.summary}</p><dl><div><dt>דוגמה</dt><dd>{branch.example}</dd></div><div><dt>מה מבדיל</dt><dd>{branch.boundary}</dd></div></dl><Evidence sources={branch.sources}/></li>)}</ul></div> : shown && <div className="hub-unit-detail corps-peer-detail"><h2>{shown.title}</h2><p>{shown.summary}</p><dl><div><dt>דוגמה</dt><dd>{shown.example}</dd></div><div><dt>מה מבדיל</dt><dd>{shown.boundary}</dd></div></dl><Evidence sources={shown.sources}/></div>}</div>
   </section>}
  </div>;
 }
