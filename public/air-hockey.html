@@ -7,33 +7,64 @@ const $=id=>document.getElementById(id),canvas=$('rink'),g=canvas.getContext('2d
 const XL=28,XR=332,YT=25,YB=645,G1=121,G2=239,R=22,PR=13,cap=(n,a,b)=>Math.min(b,Math.max(a,n));
 const skater=(x,y)=>({x,y,vx:0,vy:0});const human=skater(C,537),cpu=skater(C,132),puck=skater(C,484);
 let pointer=null,touchAt=0,phase='serve',countdown=0,clock=0,previous=0,accum=0,ours=0,theirs=0,answered=0,correct=0,used=0,stale=0,serveSide=1;const keys=new Set();
+let pin={id:0,x:0,y:0,elapsed:0};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function put(o,x,y){Object.assign(o,{x,y,vx:0,vy:0});}
 function score(){for(const [id,n,who] of [['blue',ours,'אתם'],['red',theirs,'מחשב']]){$(id).textContent=n;$(id).setAttribute('aria-label',`${who}: ${n}`);}}
-function serve(side,first=false){serveSide=side;phase='serve';countdown=reduced.matches?.22:first?2.65:1.55;put(human,C,533);put(cpu,C,134);put(puck,C,side===1?465:204);pointer=null;touchAt=0;stale=0;keys.clear();}
+function serve(side,first=false){serveSide=side;phase='serve';countdown=reduced.matches?.22:first?2.65:1.55;put(human,C,533);put(cpu,C,134);put(puck,C,side===1?465:204);pointer=null;touchAt=0;stale=0;pin.id=0;keys.clear();}
 function toward(o,t,dt,max,minY,maxY){const dx=t?cap(t.x,XL+R,XR-R)-o.x:0,dy=t?cap(t.y,minY,maxY)-o.y:0;const l=Math.hypot(dx,dy),k=l>0?Math.min(max,l*21)/l:0;const mix=Math.min(1,dt*35);o.vx+=(dx*k-o.vx)*mix;o.vy+=(dy*k-o.vy)*mix;o.x=cap(o.x+o.vx*dt,XL+R,XR-R);o.y=cap(o.y+o.vy*dt,minY,maxY);}
 function hit(o){let dx=puck.x-o.x,dy=puck.y-o.y,d=Math.hypot(dx,dy);if(d>=R+PR)return;if(d<.01){dx=0;dy=o===human?-1:1;d=1;}const nx=dx/d,ny=dy/d;const speed=(puck.vx-o.vx)*nx+(puck.vy-o.vy)*ny;puck.x=o.x+nx*(R+PR+.15);puck.y=o.y+ny*(R+PR+.15);if(speed<0){const next=cap(-speed*1.64,40,1900);puck.vx+=nx*next;puck.vy+=ny*next;const l=Math.hypot(puck.vx,puck.vy);if(l>1150){puck.vx*=1150/l;puck.vy*=1150/l;}}}
 function fixed(dt){clock+=dt;if(phase==='serve'){countdown-=dt;if(countdown<=0){phase='play';$('count').textContent='';}else $('count').textContent=Math.ceil(countdown);return;}if(phase!=='play')return;
 const dx=+keys.has('ArrowRight')-keys.has('ArrowLeft'),dy=+keys.has('ArrowDown')-keys.has('ArrowUp');if(pointer===null)toward(human,dx||dy?{x:human.x+dx*45,y:human.y+dy*45}:null,dt,850,335+R,YB-R);
-const beyond=puck.y>=335, guardY=103;
+const beyond=puck.y>=335, guardY=97;
 const bounceX=(x)=>{const min=XL+PR, span=XR-PR-min, t=((x-min)%(2*span)+2*span)%(2*span);return min+(t>span?2*span-t:t);};
-let bot={x:C+(puck.x-C)*.62+Math.sin(clock*1.6)*12,y:guardY};
-if(!beyond){
- if(puck.vy< -175&&puck.y>guardY-12){
-  const eta=cap((puck.y-guardY)/-puck.vy,0,.42);
-  bot={x:bounceX(puck.x+puck.vx*eta)+Math.sin(clock*4.8)*8,y:guardY};
+let bot={x:C+(puck.x-C)*.58+Math.sin(clock*1.6)*7,y:guardY}, strike=null;
+const cpuCorner=puck.y<YT+PR+35&&(puck.x<XL+PR+39||puck.x>XR-PR-39);
+if(cpuCorner){
+ // Do not squeeze the disc against both rails. Back out toward the middle.
+ bot={x:puck.x<C?142:218,y:126};
+}else if(!beyond){
+ if(puck.vy< -220&&puck.y>guardY-12){
+  const eta=cap((puck.y-guardY)/-puck.vy,0,.38);
+  bot={x:bounceX(puck.x+puck.vx*eta)+Math.sin(clock*4.8)*5,y:guardY};
  }else{
-  const aimX=human.x<C?217:143, lead=puck.y<300?.065:.025;
-  const px=bounceX(puck.x+puck.vx*lead), py=puck.y+puck.vy*lead;
-  const attackX=cap((aimX-px)/Math.max(340,YB-py),-.32,.32);
-  bot={x:px-attackX*32+Math.sin(clock*3.2)*6,y:cpu.y>py+6?py-41:py+19};
+  const aimX=(human.x<C?222:138)+Math.sin(clock*5)*4, lead=puck.y<287?.045:.015;
+  const px=bounceX(puck.x+puck.vx*lead),py=puck.y+puck.vy*lead;
+  const sx=aimX-px,sy=YB+16-py,n=Math.hypot(sx,sy),ux=sx/n,uy=sy/n;
+  const bx=px-ux*47,by=py-uy*47;
+  if(cpu.y<=py-17&&Math.abs(cpu.x-bx)<31){
+   bot={x:px-ux*9,y:py-uy*9};strike={x:aimX,y:YB+18};
+  }else{
+   bot={x:bx,y:by};
+  }
  }
 }
-toward(cpu,bot,dt,beyond?325:465,YT+R,335-R);
-puck.x+=puck.vx*dt;puck.y+=puck.vy*dt;hit(human);hit(cpu);
+toward(cpu,bot,dt,cpuCorner?600:beyond?370:575,YT+R,335-R);
+puck.x+=puck.vx*dt;puck.y+=puck.vy*dt;hit(human);
+const redContact=Math.hypot(puck.x-cpu.x,puck.y-cpu.y)<R+PR&&puck.y>cpu.y+13&&cpu.vy>55;
+hit(cpu);
+// Aimed shots are charged by a physical hit from behind the disc, never from distance.
+if(strike&&redContact){
+ const x=strike.x-puck.x,y=strike.y-puck.y,d=Math.hypot(x,y),v=cap(710+Math.hypot(cpu.vx,cpu.vy)*.47,710,1010);
+ puck.vx=x/d*v;puck.vy=y/d*v;
+}
 if(puck.x<XL+PR){puck.x=XL+PR;puck.vx=Math.abs(puck.vx)*.92;}if(puck.x>XR-PR){puck.x=XR-PR;puck.vx=-Math.abs(puck.vx)*.92;}
 const inGoal=puck.x>G1+3&&puck.x<G2-3;if(inGoal){if(puck.y<YT-8){goal(1);return;}if(puck.y>YB+8){goal(-1);return;}}else if(puck.y<YT+PR){puck.y=YT+PR;puck.vy=Math.abs(puck.vy)*.92;}else if(puck.y>YB-PR){puck.y=YB-PR;puck.vy=-Math.abs(puck.vy)*.92;}
 const fr=Math.exp(-.33*dt);puck.vx*=fr;puck.vy*=fr;
+const l=puck.x<XL+PR+28,r=puck.x>XR-PR-28,t=puck.y<YT+PR+27,b=puck.y>YB-PR-27;
+if((l||r)&&(t||b)){
+ const side=(l?-1:1)*(t?1:2);
+ if(pin.id!==side||Math.hypot(puck.x-pin.x,puck.y-pin.y)>20){pin={id:side,x:puck.x,y:puck.y,elapsed:0};}
+ else if((pin.elapsed+=dt)>=.66){
+  // Give a pinned disc an inward rebound without changing the score or game phase.
+  const m=t?cpu:human,ix=l?1:-1,iy=t?1:-1;
+  if(Math.hypot(puck.x-m.x,puck.y-m.y)<R+PR+8){
+   puck.x=cap(puck.x+ix*19,XL+PR,XR-PR);
+   puck.y=cap(puck.y+iy*15,YT+PR,YB-PR);
+  }
+  puck.vx=ix*275;puck.vy=iy*205;pin.id=0;
+ }
+}else pin.id=0;
 if(Math.hypot(puck.vx,puck.vy)<15&&Math.abs(puck.y-335)<37){stale+=dt;if(stale>=2.3){puck.vy=100*serveSide;stale=0;}}else stale=0;
 }
 function line(x,y,a,b,col,width){g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.strokeStyle=col;g.lineWidth=width;g.stroke();}
