@@ -158,7 +158,7 @@ body:has(.hub-grid) .hr-theme {inset-inline-end:max(8px,calc((100% - 760px) / 2 
 
 /* The homepage background is independent of typography and card styles. */
 .study-card {position:relative;isolation:isolate;}
-.study-card:has(.hub-grid)::before {
+.study-card::before {
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background-image:var(--hr-mesh);background-repeat:no-repeat;background-position:center bottom;
  background-size:cover;inset-block-start:auto;block-size:clamp(315px,56vh,545px);
@@ -166,12 +166,12 @@ body:has(.hub-grid) .hr-theme {inset-inline-end:max(8px,calc((100% - 760px) / 2 
 :root[data-theme=dark] {--hr-mesh:url('./facets-dark.svg');}
 :root[data-theme=light] {--hr-mesh:url('./facets-light.svg');}
 @media(max-width:600px){
- .study-card:has(.hub-grid)::before {
+ .study-card::before {
   background-position:59% bottom;block-size:clamp(280px,52vh,435px);
  }
 }
 @media(forced-colors:active){
- .study-card:has(.hub-grid)::before {display:none;}
+ .study-card::before {display:none;}
 }
 
 /* Match the thin disclosure chevrons in the unit hierarchy. */
