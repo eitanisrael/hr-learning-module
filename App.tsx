@@ -76,7 +76,7 @@ function UnitTree({id}:{id:TreeID}) {
    <ol className="lv-c"><li><h3>אוגדה</h3><p><span>תא משא״ן אוגדה</span></p></li><li><h3>חטיבה</h3><p><span>קצין משא״ן חטיבתי (קמש״ח)</span><small>במפח״ט (מפקדת החטיבה)</small></p></li><li><h3>גדוד</h3><p><span>מחלקת המשא״ן</span></p></li></ol>
    <div className="hub-org hub-org-deep" aria-label="תחומי טיפול במשא״ן">
     <h2 className="hub-org-root">תחומי טיפול</h2>
-    <div className="hub-org-branches">{hr.map((item,i)=><button key={item.title} type="button" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}><span className="hub-topic-marker" aria-hidden="true">{topic===i?'▾':'◂'}</span>{item.title}</button>)}</div>
+    <div className="hub-org-branches">{hr.map((item,i)=><button key={item.title} type="button" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}><span className="hub-topic-marker" aria-hidden="true"/>{item.title}</button>)}</div>
     {shown && <div className="hub-topic-panel"><p>{shown.summary}</p><p><strong>דוגמה:</strong> {shown.example}</p><p>{shown.boundary}</p><Evidence sources={shown.sources}/></div>}
    </div>
   </section>}
