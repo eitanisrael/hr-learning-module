@@ -5,7 +5,7 @@ const corpus:Ref={label:'צה״ל: אודות חיל משאבי האנוש',url:
 const roles:Ref={label:'מתגייסים: תפקידים בחיל משאבי האנוש',url:urls.roles};
 const casualties:Ref={label:'צה״ל: אודות מערך הנפגעים',url:urls.casualties};
 export const trees=[
- {id:'tree-brigade',title:'משא״ן בחטיבה',description:'דוגמה לחלוקת הטיפול בפניות'},
+ {id:'tree-brigade',title:'משא״ן לפי דרג',description:'אוגדה, חטיבה וגדוד'},
  {id:'tree-units',title:'מדרג יחידות',description:'מהאוגדה ועד הכיתה'},
  {id:'tree-corps',title:'מערכים בחיל משאבי האנוש',description:'תחומי אחריות ודוגמאות לפניות'},
 ] as const;

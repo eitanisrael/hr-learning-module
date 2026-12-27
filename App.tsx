@@ -72,10 +72,10 @@ function UnitTree({id}:{id:TreeID}) {
  const corpsTopics=[...corpsBranches.slice(0,4),{title:'מטה'}];
  const shown=topic===null?null:corpsBranches[topic];
  return <div className="hub-tree">
-  {id==='tree-brigade' && <section aria-label="משא״ן בחטיבה">
-   <p className="hub-muted">דוגמה ללמידה, לא תרשים של חטיבה בפועל</p>
-   <div className="hub-org hub-org-deep" aria-label="דוגמה לתחומי טיפול של צוות משא״ן">
-    <div className="hub-org-root">צוות משא״ן</div>
+  {id==='tree-brigade' && <section aria-label="משא״ן לפי דרג">
+   <ol className="lv-c"><li><h3>אוגדה</h3><p><span>תא משא״ן אוגדה</span></p></li><li><h3>חטיבה</h3><p><span>קצין משא״ן חטיבתי (קמש״ח)</span><small>במפח״ט (מפקדת החטיבה)</small></p></li><li><h3>גדוד</h3><p><span>מחלקת המשא״ן</span></p></li></ol>
+   <div className="hub-org hub-org-deep" aria-label="תחומי טיפול במשא״ן">
+    <h2 className="hub-org-root">תחומי טיפול</h2>
     <div className="hub-org-branches">{hr.map((item,i)=><button key={item.title} type="button" aria-expanded={topic===i} onClick={()=>setTopic(topic===i?null:i)}><span className="hub-topic-marker" aria-hidden="true">{topic===i?'▾':'◂'}</span>{item.title}</button>)}</div>
     {shown && <div className="hub-topic-panel"><p>{shown.summary}</p><p><strong>דוגמה:</strong> {shown.example}</p><p>{shown.boundary}</p><Evidence sources={shown.sources}/></div>}
    </div>
@@ -108,7 +108,7 @@ function Corps({go}:{go:(id:Screen)=>void}) {
   <div className="corps-map"><p className="hub-muted">החיל במבט אחד</p>{corpsCards.slice(0,2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
   <h2>הכשרה ועבודה ביחידות</h2>
   <div className="corps-cards">{corpsCards.slice(2).map(x=><details key={x.title} name="corps" className="corps-node"><summary><strong>{x.title}</strong><span>{x.tag}</span></summary><p>{x.body}</p><Evidence sources={x.sources}/></details>)}</div>
-  <nav className="hub-menu" aria-label="להמשך הלמידה"><button type="button" onClick={()=>go('dictionary')}><span>מילון ראשי תיבות</span><Icon name="arrow"/></button><button type="button" onClick={()=>go('tree-brigade')}><span>דוגמה: משא״ן בחטיבה</span><Icon name="arrow"/></button></nav>
+  <nav className="hub-menu" aria-label="להמשך הלמידה"><button type="button" onClick={()=>go('dictionary')}><span>מילון ראשי תיבות</span><Icon name="arrow"/></button><button type="button" onClick={()=>go('tree-brigade')}><span>משא״ן לפי דרג</span><Icon name="arrow"/></button></nav>
  </section>;
 }
 function Dictionary() {
