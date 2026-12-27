@@ -87,6 +87,7 @@ function UnitTree({id}:{id:TreeID}) {
     <table><thead><tr><th scope="col">פיקוד</th><th scope="col">מטה</th></tr></thead><tbody>
      <tr><td><strong>מג״ד</strong><small>מפקד גדוד</small></td><td><strong>רע״ן</strong><small>ראש ענף</small></td></tr>
      <tr><td><strong>מ״פ</strong><small>מפקד פלוגה</small></td><td><strong>רמ״ד</strong><small>ראש מדור</small></td></tr>
+     <tr><td><strong>מ״מ</strong><small>מפקד מחלקה</small></td><td><strong>רת״ח</strong><small>ראש תחום</small></td></tr>
     </tbody></table>
    </section>
    <details className="hub-source"><summary>מקורות</summary><ul><li><TextLink href="https://www.iljournal.com/military-unit-names-sizes-explained/">מדרג היחידות בצה״ל</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%92%D7%94">תפקידי הפלוגה, המחלקה והכיתה</TextLink></li><li><TextLink href="https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%AA%D7%94_(%D7%A6%D7%91%D7%90)">מפקד כיתה</TextLink></li></ul></details>
